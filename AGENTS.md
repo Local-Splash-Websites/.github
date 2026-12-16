@@ -13,7 +13,7 @@ Specs (in this repository):
 |---|---|---|
 | `data/site.json` | [`schemas/site.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/site.schema.json) | [`docs/site-json.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/site-json.md) |
 | `config/cta.json` | [`schemas/cta.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/cta.schema.json) | [`docs/cta.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/cta.md) |
-| Photo galleries (click to expand) | Markup: `data-vs-gallery` + `<figure>`/`<figcaption>` | [`docs/gallery.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/gallery.md) |
+| Click-expand (photo galleries) | Markup: `data-vs-gallery` + `<figure>`/`<figcaption>` | [`docs/gallery.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/gallery.md) |
 
 Each site repository also carries copies of both schemas in `build/`, and every deployed site serves the guides at
 `/vibesite-runtime/v1/docs/site-json.md`, `/vibesite-runtime/v1/docs/cta.md` and `/vibesite-runtime/v1/docs/gallery.md`.
@@ -42,7 +42,7 @@ Files Deploy owns are replaced by the Groomer. Change them by changing Deploy, n
 |---|---|---|
 | Lead forms | `<form data-ls-form method="post" action="/v1/lead">` plus `<script src="/assets/js/ls-form.js" defer>` | Proxied to the shared lead service, which identifies the site by its domain. Name fields `name`, `phone`, `email`, `message`. Keep a hidden honeypot input named `website` (off-screen, `tabindex="-1"`, `autocomplete="off"`); the service also rate-limits. Don't add a captcha. |
 | Browser runtime | `<link rel="stylesheet" href="/vibesite-runtime/v1/vibesite-runtime.css">` and `<script src="/vibesite-runtime/v1/vibesite-runtime.js" defer>` in every page's `<head>` | Menu drawer, carousels, maps, click tracking and the CTA plugin. Same-origin through the `/vibesite-runtime/` proxy. `v1` stays backward compatible. |
-| Photo gallery, click to expand | `data-vs-gallery` on the gallery's container; each image a `<figure>` with an `<img>` and a `<figcaption>` | The runtime opens the image full screen with the figcaption as its description (arrows, swipe, keyboard). No lightbox code or library of your own. See below. |
+| Click-expand: images open full screen | `data-vs-gallery` on the gallery's container; each image a `<figure>` with an `<img>` and a `<figcaption>` | The runtime opens the image full screen with the figcaption as its description (arrows, swipe, keyboard). No lightbox code or library of your own. See below. |
 | Business facts | `data/site.json` through placeholders | See below. |
 | Calls to action | `config/cta.json` | See below. |
 
@@ -125,8 +125,10 @@ popups, leave `theme` out unless asked. Preview any CTA without waiting for its 
 }
 ```
 
-## Photo galleries: click to expand
+## Click-expand (photo galleries)
 
+**"Click-expand"** is the name for this feature. When a request asks for click-expand (or click to expand, lightbox,
+zoom, "open the photos bigger") on a page's images, implement it with `data-vs-gallery` as below, and nothing else.
 Full guide: [`docs/gallery.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/gallery.md).
 
 ```html
