@@ -13,6 +13,7 @@ Specs (in this repository):
 |---|---|---|
 | `data/site.json` | [`schemas/site.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/site.schema.json) | [`docs/site-json.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/site-json.md) |
 | `config/cta.json` | [`schemas/cta.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/cta.schema.json) | [`docs/cta.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/cta.md) |
+| `config/faq.json` | [`schemas/faq.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/faq.schema.json) | [`docs/faq.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/faq.md) |
 
 Each site repository also carries copies of both schemas in `build/`, and every deployed site serves the guides at
 `/vibesite-runtime/v1/docs/site-json.md` and `/vibesite-runtime/v1/docs/cta.md`.
@@ -24,6 +25,7 @@ Each site repository also carries copies of both schemas in `build/`, and every 
 | `src/` | The pages: HTML files that are [Jinja](https://jinja.palletsprojects.com/) templates, plus `src/assets/` (CSS, JS, images, fonts) | You |
 | `data/site.json` | Business facts: name, phone, address, hours, links, brand colours | **Deploy only** (Site registry) |
 | `config/cta.json` | Calls to action: popups, bars, tabs | You, by pull request |
+| `config/faq.json` | Frequently asked questions | You, by pull request |
 | `build/render.py`, `build/*.schema.json`, `build/requirements.txt` | The renderer and the two contracts it validates | Deploy (Groomer) |
 | `Dockerfile`, `apache/site.conf` | Stage 1 renders `src/` into `public/`; stage 2 serves it with Apache and the shared proxies | Deploy (Groomer) |
 | `.vibesite/state.json` | Which Groomer migrations this repository has had | Deploy (Groomer) |
@@ -43,6 +45,7 @@ Files Deploy owns are replaced by the Groomer. Change them by changing Deploy, n
 | Browser runtime | `<link rel="stylesheet" href="/vibesite-runtime/v1/vibesite-runtime.css">` and `<script src="/vibesite-runtime/v1/vibesite-runtime.js" defer>` in every page's `<head>` | Menu drawer, carousels, maps, click tracking and the CTA plugin. Same-origin through the `/vibesite-runtime/` proxy. `v1` stays backward compatible. |
 | Business facts | `data/site.json` through placeholders | See below. |
 | Calls to action | `config/cta.json` | See below. |
+| Frequently asked questions | `config/faq.json` | See below. |
 
 ## Business facts: `data/site.json`
 
@@ -123,9 +126,39 @@ popups, leave `theme` out unless asked. Preview any CTA without waiting for its 
 }
 ```
 
+## Frequently asked questions: `config/faq.json`
+
+Contract: `build/faq.schema.json` (every field has a description). Full guide: [`docs/faq.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/faq.md).
+
+- The site's FAQ items live in this file **and nowhere else**. Don't edit the questions inside the page markup; the
+  shared runtime puts each page's items into its FAQ section (a `<div data-vs-faq></div>` placeholder, or the migrated
+  Duda accordion, which it replaces in place and keeps the heading above it).
+- The file: `{"$schema": "../build/faq.schema.json", "version": 1, "faqs": [ … ]}`.
+- Each item needs `title` (the question, plain text) and `description` (the answer: plain text, or HTML for formatting
+  and links: `p`, `br`, `strong`, `em`, lists, `a href`).
+- Optional: `pages` (a list of paths, or `{"include": [...], "exclude": [...]}`; left out means every page with an FAQ
+  section), `enabled` (`false` hides it), `rank` (lowest first; ties keep file order; use 10, 20, 30), `id` (anchor
+  `#faq-<id>`), `group` (only when a page has more than one FAQ section).
+- Migrated sites get this file from Dudaport, which extracts the questions from the Duda accordions.
+- Write each question as a customer asks it, answer it in the first sentence, and don't repeat near-identical questions
+  on one page. The runtime adds `FAQPage` structured data; Google shows FAQ rich results only for government and health
+  sites, so this is structure, not a rich-result tactic.
+
+```json
+{
+  "$schema": "../build/faq.schema.json",
+  "version": 1,
+  "faqs": [
+    { "id": "cost", "title": "How much does junk removal cost?", "description": "Most jobs fall between $100 and $600.", "rank": 10 },
+    { "id": "quote", "title": "How do I get a quote?",
+      "description": "<p>Use our <a href=\"/contact\">contact form</a>.</p>", "pages": { "exclude": ["/contact"] }, "rank": 20 }
+  ]
+}
+```
+
 ## Other files in `config/`
 
-`config/cta.json` is the only file in `config/` today. New site settings that a site's own developers change by pull
+`config/cta.json` and `config/faq.json` are the files in `config/` today. New site settings that a site's own developers change by pull
 request will go in `config/` too, each with a schema in `build/` and a section in this guide. Don't invent new files
 there; ask for them to be added to the standard.
 
@@ -145,5 +178,5 @@ migration found (it isn't deployed).
 
 ## Verify before opening a pull request
 - `pip install -r build/requirements.txt && python build/render.py` renders `src/` into `public/` and fails on an
-  invalid `data/site.json` or `config/cta.json`. It warns about placeholders `data/site.json` doesn't have.
+  invalid `data/site.json`, `config/cta.json` or `config/faq.json`. It warns about placeholders `data/site.json` doesn't have.
 - `docker build .` succeeds, and every page returns 200 from the container.
