@@ -14,9 +14,10 @@ Specs (in this repository):
 | `data/site.json` | [`schemas/site.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/site.schema.json) | [`docs/site-json.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/site-json.md) |
 | `config/cta.json` | [`schemas/cta.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/cta.schema.json) | [`docs/cta.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/cta.md) |
 | `config/faq.json` | [`schemas/faq.schema.json`](https://github.com/Local-Splash-Websites/.github/blob/main/schemas/faq.schema.json) | [`docs/faq.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/faq.md) |
+| Click-expand (photo galleries) | Markup: `data-vs-gallery` + `<figure>`/`<figcaption>` | [`docs/gallery.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/gallery.md) |
 
-Each site repository also carries copies of both schemas in `build/`, and every deployed site serves the guides at
-`/vibesite-runtime/v1/docs/site-json.md` and `/vibesite-runtime/v1/docs/cta.md`.
+Each site repository also carries copies of the schemas in `build/`, and every deployed site serves the guides at
+`/vibesite-runtime/v1/docs/site-json.md`, `/vibesite-runtime/v1/docs/cta.md`, `/vibesite-runtime/v1/docs/faq.md` and `/vibesite-runtime/v1/docs/gallery.md`.
 
 ## Layout
 
@@ -26,7 +27,7 @@ Each site repository also carries copies of both schemas in `build/`, and every 
 | `data/site.json` | Business facts: name, phone, address, hours, links, brand colours | **Deploy only** (Site registry) |
 | `config/cta.json` | Calls to action: popups, bars, tabs | You, by pull request |
 | `config/faq.json` | Frequently asked questions | You, by pull request |
-| `build/render.py`, `build/*.schema.json`, `build/requirements.txt` | The renderer and the two contracts it validates | Deploy (Groomer) |
+| `build/render.py`, `build/*.schema.json`, `build/requirements.txt` | The renderer and the contracts it validates | Deploy (Groomer) |
 | `Dockerfile`, `apache/site.conf` | Stage 1 renders `src/` into `public/`; stage 2 serves it with Apache and the shared proxies | Deploy (Groomer) |
 | `.vibesite/state.json` | Which Groomer migrations this repository has had | Deploy (Groomer) |
 
@@ -43,6 +44,7 @@ Files Deploy owns are replaced by the Groomer. Change them by changing Deploy, n
 |---|---|---|
 | Lead forms | `<form data-ls-form method="post" action="/v1/lead">` plus `<script src="/assets/js/ls-form.js" defer>` | Proxied to the shared lead service, which identifies the site by its domain. Name fields `name`, `phone`, `email`, `message`. Keep a hidden honeypot input named `website` (off-screen, `tabindex="-1"`, `autocomplete="off"`); the service also rate-limits. Don't add a captcha. |
 | Browser runtime | `<link rel="stylesheet" href="/vibesite-runtime/v1/vibesite-runtime.css">` and `<script src="/vibesite-runtime/v1/vibesite-runtime.js" defer>` in every page's `<head>` | Menu drawer, carousels, maps, click tracking and the CTA plugin. Same-origin through the `/vibesite-runtime/` proxy. `v1` stays backward compatible. |
+| Click-expand: images open full screen | `data-vs-gallery` on the gallery's container; each image a `<figure>` with an `<img>` and a `<figcaption>` | The runtime opens the image full screen with the figcaption as its description (arrows, swipe, keyboard). No lightbox code or library of your own. See below. |
 | Business facts | `data/site.json` through placeholders | See below. |
 | Calls to action | `config/cta.json` | See below. |
 | Frequently asked questions | `config/faq.json` | See below. |
@@ -155,6 +157,31 @@ Contract: `build/faq.schema.json` (every field has a description). Full guide: [
   ]
 }
 ```
+
+## Click-expand (photo galleries)
+
+**"Click-expand"** is the name for this feature. When a request asks for click-expand (or click to expand, lightbox,
+zoom, "open the photos bigger") on a page's images, implement it with `data-vs-gallery` as below, and nothing else.
+Full guide: [`docs/gallery.md`](https://github.com/Local-Splash-Websites/.github/blob/main/docs/gallery.md).
+
+```html
+<ul class="gallery" data-vs-gallery>
+  <li><figure>
+    <img src="/assets/images/panel-800.webp" srcset="/assets/images/panel-800.webp 800w, /assets/images/panel-1600.webp 1600w"
+         sizes="(max-width: 700px) 100vw, 320px" alt="New 200 amp panel on a garage wall" loading="lazy">
+    <figcaption>New 200 amp panel with labelled breakers, La Quinta.</figcaption>
+  </figure></li>
+</ul>
+```
+
+- The page must load the runtime (Shared modules above); nothing else is needed. Never add a lightbox script or library.
+- The viewer shows the widest `srcset` image (or `data-full` on the figure, or an `<a href>` to an image file around the
+  `<img>`), and the figcaption's text under it. Mark a heading with `<span data-caption-title>` and the rest with
+  `<span data-caption-text>`; `data-caption="…"` on the figure shows different text in the viewer.
+- A figure that should link to a page instead: `data-vs-gallery-skip`. Links inside a figcaption still navigate.
+- Check: click an image; the large image and its description appear, arrows and Escape work.
+  `document.querySelectorAll('.vs-lightbox-trigger').length` in the console equals the number of images.
+- Duda ports keep their `.dmPhotoGallery` markup, which the runtime also expands: leave it unless you rebuild the gallery.
 
 ## Other files in `config/`
 
