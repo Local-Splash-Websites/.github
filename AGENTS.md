@@ -56,7 +56,10 @@ Contract: `build/site.schema.json`. Full guide: [`docs/site-json.md`](https://gi
 - Deploy fills it from the client's RelevantYellow profile and commits it. **Don't edit it in git**: Deploy reports the
   edit as drift and won't update the file until someone resolves it. To show a different value, ask for it to be
   changed in Deploy (Site registry → this site).
-- Top-level keys: `schemaVersion` (1), `site` (`username`, `profileId`; Deploy's), `business`, `brand`, `custom`.
+- Top-level keys: `schemaVersion`, `site` (`username`, `profileId`; Deploy's), `business`, `brand`, `custom`.
+  `schemaVersion` 2 (any site with a RelevantYellow profile) is the profile's export stored as it comes, so it also has
+  `profile`, `contact`, `hours`, `serviceAreas`, `serviceAreaText`, `media`, `featuredServices` and `collections`.
+  Version 1 has only the five keys above. Pages use `business.*` and `custom.*` in both.
 - `business` uses schema.org names: `name`, `telephone` (E.164, `+13192498014`), `email`, `url`,
   `address` {`streetAddress`, `addressLocality`, `addressRegion`, `postalCode`, `addressCountry`}, `geo`
   {`latitude`, `longitude`}, `openingHoursSpecification` [{`dayOfWeek`: ["Monday", …], `opens`: "08:00",
